@@ -38,6 +38,12 @@ Cartes pédagogiques : [`public/maps/hemisphere-*.svg`](../../public/maps/) + co
 - TypeScript
 - Tailwind CSS
 
+## Convergence PedagoKit (cible)
+
+À terme, le chrome UI et les moteurs pédagogiques génériques (QCM, progression, fiches sourcées, schémas) vivent dans le dépôt frère **PedagoKit** (`@pedagokit/sdk`). OrnithoDex conserve les données ornithologiques et les composants métier (`WildRangeMap`, focus photo, pipeline médias).
+
+Voir [plan-pedagokit-convergence.md](plan-pedagokit-convergence.md) et [sprint-pedagokit-fondations.md](sprint-pedagokit-fondations.md).
+
 ## Structure cible
 
 ```

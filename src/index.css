@@ -1,1 +1,58 @@
+@import '@pedagokit/sdk/tokens.css';
+@import '@pedagokit/sdk/ui.css';
+@import '@pedagokit/sdk/print.css';
 @import './styles/maquette.css';
+
+/* Marque OrnithoDex sur le Design System éditorial */
+:root {
+  --pk-accent: #1b365d;
+  --pk-accent-soft: #d9e4f2;
+  --pk-cat-1: #e6a817;
+  --pk-cat-2: #2eb7e6;
+  --pk-cat-3: #8b7ec8;
+  --pk-cat-4: #ff8a1f;
+  --pk-cat-5: #7bcf3a;
+
+  /* Pont classes maquette → tokens PedagoKit */
+  --navy: var(--pk-ink);
+  --navy-deep: #12243f;
+  --sky: var(--pk-cat-2);
+  --sky-soft: #7ed4f5;
+  --orange: var(--pk-cat-4);
+  --orange-deep: #f06a00;
+  --yellow: #ffd84d;
+  --lime: var(--pk-cat-5);
+  --leaf: #3d9e2e;
+  --cream: var(--pk-bg);
+  --illustration-cream: #fbf5e1;
+  --ink: var(--pk-ink);
+  --muted: var(--pk-muted);
+  --white: var(--pk-surface);
+  --ok: var(--pk-ok);
+  --ko: var(--pk-ko);
+  --stroke: 1px;
+  --radius: var(--pk-radius);
+  --radius-sm: var(--pk-radius-sm);
+  --shadow: var(--pk-shadow-sm);
+  --shadow-press: var(--pk-shadow-sm);
+  --ordre-galliformes: var(--pk-cat-1);
+  --ordre-anseriformes: var(--pk-cat-2);
+  --ordre-columbiformes: var(--pk-cat-3);
+  --ordre-psittaciformes: var(--pk-cat-4);
+  --ordre-passeriformes: var(--pk-cat-5);
+}
+
+body {
+  font-family: var(--pk-font-body);
+  background: var(--pk-bg);
+  color: var(--pk-ink);
+}
+
+h1,
+h2,
+h3,
+.brand,
+.cta,
+.tabbar {
+  font-family: var(--pk-font-display);
+}

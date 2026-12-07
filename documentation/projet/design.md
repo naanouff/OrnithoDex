@@ -80,12 +80,14 @@ Pastilles / filtres stables — une couleur par ordre du programme :
 
 ## Typographie
 
+Alignée sur PedagoKit (DA éditoriale partagée avec Hypologie).
+
 | Rôle | Famille | Usage |
 |------|---------|--------|
-| Display | **Fredoka** | Marque, titres d’écran, CTA |
-| Corps | **Nunito** | Listes, fiche, quiz, sources |
+| Display | **Plus Jakarta Sans** | Marque, titres d’écran, CTA |
+| Corps | **Source Sans 3** | Listes, fiche, quiz, sources |
 
-Éviter Inter / Roboto / Arial / system comme face principale. Fallback : `system-ui, sans-serif`.
+Tokens CSS : `--pk-font-display` / `--pk-font-body`. Éviter Inter / Roboto / Arial / system comme face principale. Fallback : `system-ui, sans-serif`.
 
 ## Composants
 

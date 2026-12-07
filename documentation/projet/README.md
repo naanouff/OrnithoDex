@@ -16,6 +16,10 @@
 | [plan-fiche-gabarit-cours.md](plan-fiche-gabarit-cours.md) | **Plan** — fiche UI au gabarit polycopié (maquette d’abord) |
 | [sprint-fiche-gabarit-cours.md](sprint-fiche-gabarit-cours.md) | **Sprint** — rattrapage maquette puis cases du cours |
 | [suivi-template-scolaire.md](../ornithologie/suivi-template-scolaire.md) | **Suivi** — couverture champs template scolaire |
+| [plan-recherche-champs-scolaires.md](plan-recherche-champs-scolaires.md) | **Plan** — collecte sourcée des champs absents du cours |
+| [sprint-recherche-champs-scolaires.md](sprint-recherche-champs-scolaires.md) | **Sprint** — catalogue + gabarit + pilote 12 |
+| [plan-adaptation-supports-cours.md](plan-adaptation-supports-cours.md) | **Plan** — case Variétés domestiques (arrêté 2006) |
+| [sprint-adaptation-supports-cours.md](sprint-adaptation-supports-cours.md) | **Sprint** — paraphrase sur les 85 fiches |
 | [sprint-pedagogie-pilote-12.md](sprint-pedagogie-pilote-12.md) | **Sprint pédagogie** — pilote 12 points de cours |
 | [sprint-pedagogie-lot-01.md](sprint-pedagogie-lot-01.md) | **Sprint pédagogie** — lot 01 Agapornis / Amazona (6) |
 | [sprint-pedagogie-lot-02.md](sprint-pedagogie-lot-02.md) | **Sprint pédagogie** — lot 02 Psittacidés A (6) |
@@ -29,6 +33,9 @@
 | [sprint-pedagogie-lot-10.md](sprint-pedagogie-lot-10.md) | **Sprint pédagogie** — lot 10 Lonchura B (6) |
 | [sprint-pedagogie-lot-11.md](sprint-pedagogie-lot-11.md) | **Sprint pédagogie** — lot 11 Estrildidés C (6) |
 | [sprint-pedagogie-lot-12.md](sprint-pedagogie-lot-12.md) | **Sprint pédagogie** — lot 12 fin Vidua / Serinus (7) |
+| [plan-pedagokit-convergence.md](plan-pedagokit-convergence.md) | **Plan PedagoKit** — Design System éditorial + SDK partagé (OrnithoDex / Hypologie) |
+| [sprint-pedagokit-fondations.md](sprint-pedagokit-fondations.md) | **Sprint** — fondations PedagoKit (tokens + playground) |
+| [sprint-pedagokit-migration.md](sprint-pedagokit-migration.md) | **Sprint** — migration OrnithoDex → `@pedagokit/sdk` 0.1.1 |
 | [plan-design.md](plan-design.md) | **Plan design** — charte + maquettes (direction artistique) |
 | [plan-prompts-visuels.md](plan-prompts-visuels.md) | **Plan prompts visuels** — illustration + 3D + carte hémisphère |
 | [sprint-prompts-visuels.md](sprint-prompts-visuels.md) | **Sprint** — prompts 85×2 + wildRange + UI carte |

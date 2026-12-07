@@ -1,5 +1,9 @@
 import type { ReactNode } from 'react'
-import type { SourceRef } from '../types/bird'
+import {
+  foldSearch as fold,
+  shortSourceLabel as shortLabel,
+  type SourceRef,
+} from '@pedagokit/sdk/core'
 
 /** Gras / italiques markdown simples — pas de HTML inventé. */
 export function renderInlineMarkdown(text: string): ReactNode[] {
@@ -17,10 +21,7 @@ export function renderInlineMarkdown(text: string): ReactNode[] {
 
 /** Recherche tolérante : casse + accents. */
 export function foldSearch(value: string): string {
-  return value
-    .normalize('NFD')
-    .replace(/\p{M}/gu, '')
-    .toLowerCase()
+  return fold(value)
 }
 
 /** Libellé court pour l’élève (pas l’id technique). */
@@ -28,15 +29,5 @@ export function shortSourceLabel(
   source: SourceRef | undefined,
   fallbackId: string,
 ): string {
-  if (!source) return fallbackId
-  const blob = `${source.id} ${source.title} ${source.publisher ?? ''}`
-  if (/birdlife/i.test(blob)) return 'BirdLife'
-  if (/\badw\b|animal diversity/i.test(blob)) return 'ADW'
-  if (/bac-pro|tcva/i.test(blob)) return 'Programme'
-  if (/^media-|xeno-canto|commons/i.test(blob)) return 'Média'
-  if (source.publisher?.trim()) {
-    return source.publisher.replace(/\s*International\s*$/i, '').trim()
-  }
-  const head = source.title.split(/[—–|:(-]/)[0]?.trim()
-  return head && head.length <= 28 ? head : fallbackId
+  return shortLabel(source, fallbackId)
 }
