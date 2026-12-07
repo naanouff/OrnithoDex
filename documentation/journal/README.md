@@ -11,6 +11,7 @@ Chronique courte des sessions de travail : décisions, avancement, blocages.
 
 | Date | Fichier |
 |------|---------|
+| 2026-12-07 | [2026-12-07.md](2026-12-07.md) — Plan PedagoKit + sprint fondations |
 | 2026-10-10 | [2026-10-10.md](2026-10-10.md) — Cadrage et consignation du plan projet |
 | 2026-10-10 | [2026-10-10-2.md](2026-10-10-2.md) — Plan sources (enrichissement fiches) |
 | 2026-10-10 | [2026-10-10-3.md](2026-10-10-3.md) — Nom de code OrnithoDex |
