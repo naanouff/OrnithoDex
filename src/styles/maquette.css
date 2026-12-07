@@ -497,6 +497,14 @@ html, body { height: 100%; margin: 0; }
   border-top: 3px solid var(--ordre, var(--navy));
 }
 
+.card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
 .card__order {
   justify-self: start;
   max-width: 100%;
@@ -512,6 +520,34 @@ html, body { height: 100%; margin: 0; }
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.card__progress {
+  font-size: 0.62rem;
+  min-height: 1.35rem;
+  padding: 0.1rem 0.45rem;
+}
+
+.home-progress {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.75rem 0 0;
+  font-size: 0.9rem;
+  color: var(--pk-muted);
+}
+
+.home-reset {
+  margin: 1rem 0 0;
+  text-align: center;
+}
+
+.pk-quiz {
+  padding-inline: 0;
+}
+
+.pk-quiz__stimulus img {
+  max-height: 320px;
 }
 
 .card__name {

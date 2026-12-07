@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
+import { BilanSheet, Button, QuizView } from '@pedagokit/sdk/ui'
+import type { QuizBilan } from '@pedagokit/sdk/core'
 import { BirdImage } from '../components/BirdImage'
 import { orderMediaStyle } from '../lib/orders'
 import { resolveBirdImageUrl } from '../lib/media'
-import { renderInlineMarkdown } from '../lib/text'
+import { recordBirdQuiz } from '../lib/progress'
 import {
   buildQuestion,
   birdsForMode,
@@ -63,6 +65,9 @@ export function QuizPage() {
   const [missed, setMissed] = useState<Missed[]>([])
   const [finished, setFinished] = useState(false)
   const [focusIds, setFocusIds] = useState<string[] | null>(null)
+  const [bilan, setBilan] = useState<QuizBilan | null>(null)
+  const startedAtRef = useRef(Date.now())
+  const rowsRef = useRef<QuizBilan['rows']>([])
   const nextBtnRef = useRef<HTMLButtonElement>(null)
 
   function startFresh(size: number | null = seriesSize) {
@@ -75,6 +80,9 @@ export function QuizPage() {
     setMissed([])
     setFinished(false)
     setFocusIds(null)
+    setBilan(null)
+    rowsRef.current = []
+    startedAtRef.current = Date.now()
     setQuestion(buildQuestion(mode))
   }
 
@@ -119,11 +127,11 @@ export function QuizPage() {
   }
 
   const total = seriesTotal ?? seriesSize
+  const quizFrom = seriesSize
+    ? `/entrainement/${mode}?serie=${seriesSize}`
+    : `/entrainement/${mode}`
 
-  if (finished && total) {
-    const quizFrom = seriesSize
-      ? `/entrainement/${mode}?serie=${seriesSize}`
-      : `/entrainement/${mode}`
+  if (finished && total && bilan) {
     return (
       <section className="screen" aria-label="Bilan de série">
         <div className="quiz-bar">
@@ -131,52 +139,39 @@ export function QuizPage() {
             ← Modes
           </Link>
         </div>
-        <h2 className="quiz-prompt">Série terminée</h2>
-        <p className="feedback is-ok">
-          {seriesCorrect} / {total} bonnes réponses
-        </p>
-        {missed.length > 0 ? (
-          <div className="quiz-summary">
-            <p className="quiz-summary__label">À revoir</p>
-            <ul className="quiz-summary__list">
-              {missed.map((item) => (
-                <li key={item.id}>
-                  <Link to={`/espece/${item.id}`} state={{ from: quizFrom }}>
-                    {item.commonName}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-            <button
-              type="button"
-              className="btn btn--ghost"
-              onClick={() => {
-                const ids = missed.map((m) => m.id)
-                setFocusIds(ids)
-                setSeriesTotal(ids.length)
-                setSeriesIndex(0)
-                setSeriesCorrect(0)
-                setSeenIds([])
-                setMissed([])
-                setFinished(false)
-                setPicked(null)
-                setQuestion(nextQuestionFor(mode, [], ids))
-              }}
-            >
-              Rejouer les ratées
-            </button>
-          </div>
-        ) : (
-          <p className="feedback is-ok">Aucune erreur — bien joué !</p>
-        )}
-        <div className="quiz-actions">
-          <button type="button" className="btn btn--next" onClick={() => startFresh(seriesSize)}>
-            Nouvelle série
-          </button>
-          <Link className="btn btn--ghost" to="/entrainement">
-            Changer de mode
-          </Link>
-        </div>
+        <BilanSheet
+          title="Série terminée"
+          bilan={bilan}
+          onReplay={
+            missed.length > 0
+              ? () => {
+                  const ids = missed.map((m) => m.id)
+                  setFocusIds(ids)
+                  setSeriesTotal(ids.length)
+                  setSeriesIndex(0)
+                  setSeriesCorrect(0)
+                  setSeenIds([])
+                  setMissed([])
+                  setFinished(false)
+                  setBilan(null)
+                  rowsRef.current = []
+                  startedAtRef.current = Date.now()
+                  setPicked(null)
+                  setQuestion(nextQuestionFor(mode, [], ids))
+                }
+              : undefined
+          }
+          footer={
+            <div className="quiz-actions" style={{ marginTop: '0.85rem' }}>
+              <Button variant="primary" block onClick={() => startFresh(seriesSize)}>
+                Nouvelle série
+              </Button>
+              <Link className="btn btn--ghost" to="/entrainement">
+                Changer de mode
+              </Link>
+            </div>
+          }
+        />
       </section>
     )
   }
@@ -191,8 +186,22 @@ export function QuizPage() {
     ? `${Math.min(seriesIndex + (answered ? 1 : 0), total)} / ${total}`
     : `${score.correct} / ${score.answered}`
 
+  function finishSeries(nextCorrect: number, nextMissed: Missed[]) {
+    const rows = rowsRef.current
+    setBilan({
+      score: nextCorrect,
+      total: total ?? rows.length,
+      elapsedMs: Date.now() - startedAtRef.current,
+      rows,
+    })
+    setFinished(true)
+    setPicked(null)
+    setQuestion(null)
+    setMissed(nextMissed)
+  }
+
   function onPick(index: number) {
-    if (!question || answered) return
+    if (!question || answered || !mode) return
     setPicked(index)
     const ok = index === question.correctIndex
     const next = {
@@ -201,6 +210,19 @@ export function QuizPage() {
     }
     setScore(next)
     saveQuizScore(next)
+    recordBirdQuiz(question.bird.id, mode, ok)
+
+    rowsRef.current = [
+      ...rowsRef.current,
+      {
+        id: question.bird.id,
+        text: question.bird.commonName,
+        correct: ok,
+        given: question.choices[index] ?? '',
+        expected: question.choices[question.correctIndex] ?? '',
+      },
+    ]
+
     if (ok) setSeriesCorrect((c) => c + 1)
     else {
       setMissed((list) =>
@@ -215,20 +237,18 @@ export function QuizPage() {
     if (!mode || !question) return
     const nextSeen = [...seenIds, question.bird.id]
     setSeenIds(nextSeen)
+    const nextCorrect = seriesCorrect
+    const nextMissed = missed
 
     if (total) {
       const nextIndex = seriesIndex + 1
       if (nextIndex >= total) {
-        setFinished(true)
-        setPicked(null)
-        setQuestion(null)
+        finishSeries(nextCorrect, nextMissed)
         return
       }
       const q = nextQuestionFor(mode, nextSeen, focusIds)
       if (!q) {
-        setFinished(true)
-        setPicked(null)
-        setQuestion(null)
+        finishSeries(nextCorrect, nextMissed)
         return
       }
       setSeriesIndex(nextIndex)
@@ -241,9 +261,30 @@ export function QuizPage() {
     setQuestion(buildQuestion(mode, [question.bird.id]))
   }
 
-  const quizFrom = seriesSize
-    ? `/entrainement/${mode}?serie=${seriesSize}`
-    : `/entrainement/${mode}`
+  const stimulus =
+    question?.mode === 'photo' ? (
+      <div style={hasPhoto ? undefined : { background: orderMediaStyle(question.bird.order) }}>
+        <BirdImage
+          src={question.imageUrl ?? question.bird.image}
+          birdId={question.bird.id}
+          alt="Espèce à identifier"
+          order={question.bird.order}
+          loading="eager"
+        />
+      </div>
+    ) : question?.mode === 'chant' && question.audioUrl ? (
+      <div style={{ background: orderMediaStyle(question.bird.order), width: '100%', padding: '1rem' }}>
+        <audio
+          key={question.audioUrl}
+          controls
+          preload="metadata"
+          src={question.audioUrl}
+          style={{ width: '100%' }}
+        >
+          Lecteur audio non supporté
+        </audio>
+      </div>
+    ) : null
 
   return (
     <section className="screen" aria-label="Quiz">
@@ -251,100 +292,41 @@ export function QuizPage() {
         <Link className="btn btn--ghost" to="/entrainement">
           ← Modes
         </Link>
-        <span className="score" aria-label={total ? 'Progression de la série' : 'Score cumulé'}>
-          {scoreLabel}
-        </span>
       </div>
-      <p className="quiz-prompt">
-        {mode === 'photo' ? 'Quel est cet oiseau\u00a0?' : 'Quelle espèce entends-tu\u00a0?'}
-      </p>
-
-      {question?.mode === 'photo' ? (
-        <div
-          className="stimulus"
-          style={hasPhoto ? undefined : { background: orderMediaStyle(question.bird.order) }}
-        >
-          <BirdImage
-            src={question.imageUrl ?? question.bird.image}
-            birdId={question.bird.id}
-            alt="Espèce à identifier"
-            order={question.bird.order}
-            loading="eager"
-          />
-        </div>
-      ) : null}
-
-      {question?.mode === 'chant' && question.audioUrl ? (
-        <div className="stimulus" style={{ background: orderMediaStyle(question.bird.order) }}>
-          <audio
-            key={question.audioUrl}
-            controls
-            preload="metadata"
-            src={question.audioUrl}
-            style={{ width: '90%', margin: 'auto' }}
-          >
-            Lecteur audio non supporté
-          </audio>
-        </div>
-      ) : null}
 
       {question ? (
-        <div className="answers" role="group" aria-label="Propositions">
-          {question.choices.map((choice, index) => {
-            let className = 'answer'
-            if (answered) {
-              if (index === question.correctIndex) className += ' is-correct'
-              else if (index === picked) className += ' is-wrong'
-              else className += ' is-muted'
-            }
-            return (
-              <button
-                key={`${choice}-${index}`}
-                type="button"
-                className={className}
-                disabled={answered}
-                onClick={() => onPick(index)}
-              >
-                {choice}
-              </button>
-            )
-          })}
-        </div>
+        <QuizView
+          prompt={mode === 'photo' ? 'Quel est cet oiseau\u00a0?' : 'Quelle espèce entends-tu\u00a0?'}
+          modeLabel={mode === 'photo' ? 'Photo → nom' : 'Chant → espèce'}
+          progressLabel={scoreLabel}
+          stimulus={stimulus}
+          choices={question.choices}
+          selectedIndex={picked}
+          correctIndex={question.correctIndex}
+          hint={hint ?? null}
+          onSelect={onPick}
+          footer={
+            answered ? (
+              <div className="quiz-actions">
+                {!isCorrect ? (
+                  <Link
+                    className="btn btn--ghost"
+                    to={`/espece/${question.bird.id}`}
+                    state={{ from: quizFrom }}
+                  >
+                    Revoir la fiche
+                  </Link>
+                ) : null}
+                <button ref={nextBtnRef} type="button" className="btn btn--next" onClick={goNext}>
+                  {total && seriesIndex + 1 >= total ? 'Voir le bilan' : 'Question suivante'}
+                </button>
+              </div>
+            ) : null
+          }
+        />
       ) : (
         <p className="feedback">Préparation de la question…</p>
       )}
-
-      <p
-        className={['feedback', answered ? (isCorrect ? 'is-ok' : 'is-ko') : ''].join(' ')}
-        aria-live="polite"
-      >
-        {answered && question
-          ? isCorrect
-            ? 'Bien joué !'
-            : `C’était : ${question.choices[question.correctIndex]}`
-          : ''}
-      </p>
-
-      {answered && question && !isCorrect && hint ? (
-        <p className="quiz-hint">{renderInlineMarkdown(hint)}</p>
-      ) : null}
-
-      {answered && question ? (
-        <div className="quiz-actions">
-          {!isCorrect ? (
-            <Link
-              className="btn btn--ghost"
-              to={`/espece/${question.bird.id}`}
-              state={{ from: quizFrom }}
-            >
-              Revoir la fiche
-            </Link>
-          ) : null}
-          <button ref={nextBtnRef} type="button" className="btn btn--next" onClick={goNext}>
-            {total && seriesIndex + 1 >= total ? 'Voir le bilan' : 'Question suivante'}
-          </button>
-        </div>
-      ) : null}
     </section>
   )
 }

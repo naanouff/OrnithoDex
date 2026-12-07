@@ -3,6 +3,7 @@ import { birds } from '../data/birds'
 import { BirdCard } from '../components/BirdCard'
 import { setBrowseIds } from '../lib/browse'
 import { COLLECTION_ORDER_CHIPS } from '../lib/orders'
+import { statusOf } from '../lib/progress'
 import { foldSearch } from '../lib/text'
 
 const COLS_KEY = 'ornithodex.collection.cols'
@@ -214,6 +215,7 @@ export function CollectionPage() {
               loading={index < cols * 2 ? 'eager' : 'lazy'}
               onReady={() => markReady(bird.id)}
               onOpen={() => setBrowseIds(filtered.map((b) => b.id))}
+              progress={statusOf(bird.id)}
             />
           ))
         )}

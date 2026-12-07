@@ -19,7 +19,7 @@ Brancher OrnithoDex sur le Design System / SDK partagé sans inventer de contenu
 
 ## Suite
 
-- [ ] Remplacer progressivement le chrome maquette par `QuizView` / `KnowledgeSheet` / `CollectionCard`
-- [ ] Afficher `ProgressPill` sur Collection / Accueil
+- [x] `QuizView` / `BilanSheet` + `ProgressPill` (voir [sprint-pedagokit-ui-shell.md](sprint-pedagokit-ui-shell.md))
+- [ ] Remplacer progressivement le chrome maquette par `KnowledgeSheet` / `CollectionCard`
 - [ ] Brancher `cli` sur `scripts/lib/fiche-parse.mjs`
 - [x] Mettre à jour `design.md` + `.cursor/rules/agent-design.mdc`
