@@ -18,5 +18,5 @@ Afficher la progression et le chrome quiz PedagoKit sans réécrire toute la maq
 
 ## Suite
 
-- [ ] `KnowledgeSheet` / `CollectionCard` en remplacement progressif du chrome maquette
+- [x] `KnowledgeSheet` / `CollectionCard` — voir [sprint-pedagokit-sheets-cards.md](sprint-pedagokit-sheets-cards.md)
 - [ ] Brancher `cli` sur `scripts/lib/fiche-parse.mjs`

@@ -19,6 +19,11 @@ export function renderInlineMarkdown(text: string): ReactNode[] {
   })
 }
 
+/** Texte brut pour composants PedagoKit qui n’acceptent pas de ReactNode. */
+export function stripInlineMarkdown(text: string): string {
+  return text.replace(/\*\*([^*]+)\*\*/g, '$1').replace(/\*([^*]+)\*/g, '$1')
+}
+
 /** Recherche tolérante : casse + accents. */
 export function foldSearch(value: string): string {
   return fold(value)

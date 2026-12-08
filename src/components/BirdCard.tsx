@@ -1,7 +1,8 @@
-import { Link } from 'react-router-dom'
-import { ProgressPill } from '@pedagokit/sdk/ui'
+import type { MouseEvent } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { CollectionCard, ProgressPill } from '@pedagokit/sdk/ui'
 import type { Bird } from '../types/bird'
-import { orderAccent, orderMediaStyle } from '../lib/orders'
+import { orderAccent, orderCategorySlot, orderMediaStyle } from '../lib/orders'
 import { statusOf, type ProgressStatus } from '../lib/progress'
 import { BirdImage } from './BirdImage'
 import { resolveBirdImageUrl } from '../lib/media'
@@ -28,50 +29,60 @@ export function BirdCard({
   onOpen,
   progress,
 }: Props) {
+  const navigate = useNavigate()
   const illustrationUrl = resolveBirdImageUrl(bird.illustration)
   const hasIllustration = Boolean(illustrationUrl)
   const status = progress ?? statusOf(bird.id)
+  const cat = orderCategorySlot(bird.order)
+
+  function openCard(event: MouseEvent) {
+    event.preventDefault()
+    onOpen?.()
+    navigate(`/espece/${bird.id}`)
+  }
 
   return (
-    <Link
-      to={`/espece/${bird.id}`}
-      className="card"
+    <div
+      className="bird-card"
       style={
         {
           '--row': row,
           '--ordre': orderAccent(bird.order),
         } as React.CSSProperties
       }
-      onClick={() => onOpen?.()}
-      aria-label={`${bird.commonName}, ${bird.order}`}
     >
-      <div className="card__frame">
-        <div
-          className={hasIllustration ? 'card__media card__media--illustration' : 'card__media'}
-          style={
-            hasIllustration
-              ? { background: bird.illustrationBg ?? 'var(--illustration-cream)' }
-              : { background: orderMediaStyle(bird.order) }
-          }
-        >
-          <BirdImage
-            src={bird.illustration}
-            variant="illustration"
-            alt=""
-            order={bird.order}
-            loading={loading}
-            reveal={reveal}
-            onReady={onReady}
-          />
-        </div>
-        <div className="card__caption">
-          <div className="card__meta">
-            <span className="card__order">{bird.order}</span>
-            <ProgressPill status={status} className="card__progress" />
+      <CollectionCard
+        href={`/espece/${bird.id}`}
+        title={bird.commonName}
+        categoryLabel={bird.order}
+        categorySlot={cat}
+        onClick={openCard as unknown as () => void}
+        media={
+          <div
+            className={
+              hasIllustration
+                ? 'pk-card__media pk-card__media--illustration'
+                : 'pk-card__media'
+            }
+            style={
+              hasIllustration
+                ? { background: bird.illustrationBg ?? 'var(--illustration-cream)' }
+                : { background: orderMediaStyle(bird.order) }
+            }
+          >
+            <BirdImage
+              src={bird.illustration}
+              variant="illustration"
+              alt=""
+              order={bird.order}
+              loading={loading}
+              reveal={reveal}
+              onReady={onReady}
+            />
+            <ProgressPill status={status} className="pk-card__progress" />
           </div>
-          <span className="card__name">{bird.commonName}</span>
-        </div>
-      </div>
-    </Link>
+        }
+      />
+    </div>
   )
 }

@@ -1,18 +1,28 @@
+import type { ReactNode } from 'react'
 import { useCallback, useEffect, useMemo, useRef } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
+import {
+  CategoryBadge,
+  KnowledgeSheet,
+  ProgressPill,
+  SourcedField,
+} from '@pedagokit/sdk/ui'
 import { BirdImage } from '../components/BirdImage'
 import { WildRangeMap } from '../components/WildRangeMap'
 import { useSheetBrowseSwipe } from '../hooks/useSheetBrowseSwipe'
 import { resolveBrowse } from '../lib/browse'
 import { getBirdById } from '../lib/birds'
-import { orderAccent } from '../lib/orders'
+import { orderAccent, orderCategorySlot } from '../lib/orders'
 import { resolveBirdImageUrl } from '../lib/media'
-import { renderInlineMarkdown, shortSourceLabel } from '../lib/text'
-import type { CoursePoint, SourceRef, SourcedText } from '../types/bird'
+import { statusOf } from '../lib/progress'
+import {
+  renderInlineMarkdown,
+  shortSourceLabel,
+  stripInlineMarkdown,
+} from '../lib/text'
+import type { SourceRef, SourcedText } from '../types/bird'
 
 type LocationState = { from?: string }
-
-const EMPTY = 'Non documenté'
 
 /** Sections affichées dans les cases du gabarit (pas dans « En savoir plus »). */
 const FIELD_SECTION_LABELS = new Set(['Dimorphisme', 'Comportement', 'Habitat'])
@@ -97,6 +107,12 @@ export function BirdSheetPage() {
   const iucnLabel = bird.iucn
     ? `${bird.iucn.category}${bird.iucn.year ? ` (${bird.iucn.year})` : ''}`
     : null
+  const progress = statusOf(bird.id)
+  const orderSlot = orderCategorySlot(bird.order)
+  const pkPoints = bird.coursePoints.map((point) => ({
+    ...point,
+    text: stripInlineMarkdown(point.text),
+  }))
 
   return (
     <div
@@ -117,176 +133,172 @@ export function BirdSheetPage() {
         {bird.commonName}
       </p>
 
-      <h3>{bird.commonName}</h3>
-      <p className="latin">{bird.scientificName}</p>
-      <div className="pills">
-        <span className="pill pill--order">{bird.order}</span>
-        <span className="pill">{bird.family}</span>
-        {bird.iucn ? (
-          <span className="pill pill--iucn" title="Statut UICN">
-            UICN {iucnLabel}
-          </span>
-        ) : null}
-      </div>
-
-      <ul className="points">
-        {bird.coursePoints.map((point) => (
-          <CoursePointItem
-            key={`${point.level}-${point.text}`}
-            point={point}
-            sourceById={sourceById}
-          />
-        ))}
-      </ul>
-
-      {hasPhoto ? (
-        <figure className="sheet__photo">
-          <div className="sheet__photo-frame">
-            <BirdImage
-              src={bird.image}
-              birdId={bird.id}
-              variant="photo"
-              alt={`Photo — ${bird.commonName}`}
-              order={bird.order}
-              loading="eager"
+      <KnowledgeSheet
+        title={bird.commonName}
+        subtitle={bird.scientificName}
+        badges={
+          <>
+            <CategoryBadge label={bird.order} cat={orderSlot} />
+            <CategoryBadge label={bird.family} />
+            {bird.iucn ? (
+              <CategoryBadge label={`UICN ${iucnLabel}`} />
+            ) : null}
+            <ProgressPill status={progress} />
+          </>
+        }
+        coursePoints={pkPoints}
+        sources={bird.sources}
+        media={
+          hasPhoto ? (
+            <figure className="sheet__photo">
+              <div className="sheet__photo-frame">
+                <BirdImage
+                  src={bird.image}
+                  birdId={bird.id}
+                  variant="photo"
+                  alt={`Photo — ${bird.commonName}`}
+                  order={bird.order}
+                  loading="eager"
+                />
+              </div>
+              <figcaption className="sheet__photo-credit">
+                {photoCredit
+                  ? `Photo : ${photoCredit}`
+                  : 'Photo sourcée (voir Sources)'}
+              </figcaption>
+            </figure>
+          ) : (
+            <SourcedField label="Photo" value={null} />
+          )
+        }
+        fields={
+          <div className="sheet__fields pk-sheet-fields">
+            <MarkdownField
+              label="Description morphologique"
+              {...citedProps(bird.school?.morphology)}
+            />
+            <div className="sheet__pair">
+              <MarkdownField
+                label="Taille adulte"
+                {...citedProps(bird.measurements?.adultSize)}
+              />
+              <MarkdownField
+                label="Longévité"
+                {...citedProps(bird.measurements?.longevity)}
+              />
+            </div>
+            <MarkdownField label="Poids" {...citedProps(bird.measurements?.mass)} />
+            <MarkdownField
+              label="Période (milieu naturel)"
+              {...citedProps(bird.reproduction?.season)}
+            />
+            <div className="sheet__pair">
+              <MarkdownField
+                label="Nombre d'œufs (milieu naturel)"
+                {...citedProps(bird.reproduction?.clutch)}
+              />
+              <MarkdownField
+                label="Couvaison (milieu naturel)"
+                {...citedProps(bird.reproduction?.incubation)}
+              />
+            </div>
+            <MarkdownField
+              label="Taille de cage ou volière"
+              {...citedProps(bird.school?.cageSize)}
+            />
+            <MarkdownField
+              label="Prix en animalerie"
+              {...citedProps(bird.school?.shopPrice)}
+            />
+            <MarkdownField
+              label="Prix sur internet"
+              {...citedProps(bird.school?.webPrice)}
+            />
+            <MarkdownField
+              label="Dimorphisme sexuel"
+              value={sectionText(byLabel, 'Dimorphisme')}
+            />
+            <MarkdownField
+              label="Comportement"
+              value={sectionText(byLabel, 'Comportement')}
+            />
+            <MarkdownField
+              label="Habitat naturel"
+              value={sectionText(byLabel, 'Habitat')}
+            />
+            <SourcedField
+              label="Origine géographique"
+              value={
+                hasRange ? (
+                  <WildRangeMap bird={bird} sourceById={sourceById} />
+                ) : null
+              }
+            />
+            <div className="sheet__pair">
+              <MarkdownField label="Statut UICN" value={iucnLabel} />
+              <MarkdownField
+                label="Statut CITES"
+                {...citedProps(bird.school?.cites)}
+              />
+            </div>
+            <MarkdownField
+              label="Variétés domestiques"
+              {...citedProps(bird.school?.domesticVarieties)}
+            />
+            <MarkdownField
+              label="Alimentation en captivité"
+              {...citedProps(bird.school?.captiveDiet)}
+            />
+            <MarkdownField
+              label="Conseils captivité"
+              {...citedProps(bird.school?.captiveAdvice)}
+            />
+            <MarkdownField
+              label="Compatibilité"
+              {...citedProps(bird.school?.compatibility)}
             />
           </div>
-          <figcaption className="sheet__photo-credit">
-            {photoCredit
-              ? `Photo : ${photoCredit}`
-              : 'Photo sourcée (voir Sources)'}
-          </figcaption>
-        </figure>
-      ) : (
-        <SheetField label="Photo" value={null} />
-      )}
-
-      <div className="sheet__fields">
-        <SheetField
-          label="Description morphologique"
-          {...citedProps(bird.school?.morphology)}
-        />
-        <div className="sheet__pair">
-          <SheetField
-            label="Taille adulte"
-            {...citedProps(bird.measurements?.adultSize)}
-          />
-          <SheetField
-            label="Longévité"
-            {...citedProps(bird.measurements?.longevity)}
-          />
-        </div>
-        <SheetField label="Poids" {...citedProps(bird.measurements?.mass)} />
-        <SheetField
-          label="Période (milieu naturel)"
-          {...citedProps(bird.reproduction?.season)}
-        />
-        <div className="sheet__pair">
-          <SheetField
-            label="Nombre d'œufs (milieu naturel)"
-            {...citedProps(bird.reproduction?.clutch)}
-          />
-          <SheetField
-            label="Couvaison (milieu naturel)"
-            {...citedProps(bird.reproduction?.incubation)}
-          />
-        </div>
-        <SheetField
-          label="Taille de cage ou volière"
-          {...citedProps(bird.school?.cageSize)}
-        />
-        <SheetField
-          label="Prix en animalerie"
-          {...citedProps(bird.school?.shopPrice)}
-        />
-        <SheetField
-          label="Prix sur internet"
-          {...citedProps(bird.school?.webPrice)}
-        />
-        <SheetField
-          label="Dimorphisme sexuel"
-          value={sectionText(byLabel, 'Dimorphisme')}
-        />
-        <SheetField
-          label="Comportement"
-          value={sectionText(byLabel, 'Comportement')}
-        />
-        <SheetField
-          label="Habitat naturel"
-          value={sectionText(byLabel, 'Habitat')}
-        />
-        <dl className="sheet__field">
-          <dt>Origine géographique</dt>
-          {hasRange ? (
-            <dd>
-              <WildRangeMap bird={bird} sourceById={sourceById} />
-            </dd>
-          ) : (
-            <dd className="is-empty">{EMPTY}</dd>
-          )}
-        </dl>
-        <div className="sheet__pair">
-          <SheetField label="Statut UICN" value={iucnLabel} />
-          <SheetField label="Statut CITES" {...citedProps(bird.school?.cites)} />
-        </div>
-        <SheetField
-          label="Variétés domestiques"
-          {...citedProps(bird.school?.domesticVarieties)}
-        />
-        <SheetField
-          label="Alimentation en captivité"
-          {...citedProps(bird.school?.captiveDiet)}
-        />
-        <SheetField
-          label="Conseils captivité"
-          {...citedProps(bird.school?.captiveAdvice)}
-        />
-        <SheetField
-          label="Compatibilité"
-          {...citedProps(bird.school?.compatibility)}
-        />
-      </div>
-
-      {localAudio ? (
-        <div className="sheet__audio">
-          <p className="sheet__audio-label">Écouter</p>
-          <audio controls preload="metadata" src={localAudio}>
-            Lecteur audio non supporté
-          </audio>
-        </div>
-      ) : null}
-
-      {moreSections.length > 0 ? (
-        <details className="sheet__more">
-          <summary>En savoir plus</summary>
-          <div className="sheet__sections">
-            {moreSections.map((section) => (
-              <section
-                key={`${section.label ?? 'section'}-${section.text.slice(0, 24)}`}
-                className="sheet__section"
-              >
-                {section.label ? (
-                  <h4>
-                    {section.label === 'Régime'
-                      ? 'Régime (sauvage)'
-                      : section.label === 'Description'
-                        ? 'Description (statut)'
-                        : section.label}
-                  </h4>
-                ) : null}
-                <p>{renderInlineMarkdown(section.text)}</p>
-                {section.sourceIds.length > 0 ? (
-                  <p className="sheet__section-src">
-                    {formatSourceIds(section.sourceIds, sourceById)}
-                  </p>
-                ) : null}
-              </section>
-            ))}
+        }
+      >
+        {localAudio ? (
+          <div className="sheet__audio">
+            <p className="sheet__audio-label">Écouter</p>
+            <audio controls preload="metadata" src={localAudio}>
+              Lecteur audio non supporté
+            </audio>
           </div>
-        </details>
-      ) : null}
+        ) : null}
 
-      <SourcesBlock sources={bird.sources} />
+        {moreSections.length > 0 ? (
+          <details className="sheet__more">
+            <summary>En savoir plus</summary>
+            <div className="sheet__sections">
+              {moreSections.map((section) => (
+                <section
+                  key={`${section.label ?? 'section'}-${section.text.slice(0, 24)}`}
+                  className="sheet__section"
+                >
+                  {section.label ? (
+                    <h4>
+                      {section.label === 'Régime'
+                        ? 'Régime (sauvage)'
+                        : section.label === 'Description'
+                          ? 'Description (statut)'
+                          : section.label}
+                    </h4>
+                  ) : null}
+                  <p>{renderInlineMarkdown(section.text)}</p>
+                  {section.sourceIds.length > 0 ? (
+                    <p className="sheet__section-src">
+                      {formatSourceIds(section.sourceIds, sourceById)}
+                    </p>
+                  ) : null}
+                </section>
+              ))}
+            </div>
+          </details>
+        ) : null}
+      </KnowledgeSheet>
     </div>
   )
 }
@@ -315,7 +327,7 @@ function citedProps(field?: { value: string; undocumented?: boolean }): {
   return { value: field.value, undocumented: Boolean(field.undocumented) }
 }
 
-function SheetField({
+function MarkdownField({
   label,
   value,
   undocumented = false,
@@ -325,82 +337,8 @@ function SheetField({
   undocumented?: boolean
 }) {
   const empty = !value || undocumented
-  return (
-    <dl className="sheet__field">
-      <dt>{label}</dt>
-      <dd className={empty ? 'is-empty' : undefined}>
-        {value ? renderInlineMarkdown(value) : EMPTY}
-      </dd>
-    </dl>
-  )
-}
-
-function CoursePointItem({
-  point,
-  sourceById,
-}: {
-  point: CoursePoint
-  sourceById: Map<string, SourceRef>
-}) {
-  const srcLine =
-    point.level === 'sourcé' ? formatSourceIds(point.sourceIds, sourceById) : ''
-  const badgeLabel = point.level === 'programme' ? 'Programme' : 'Sourcé'
-  const badgeClass =
-    point.level === 'programme'
-      ? 'point__badge point__badge--programme'
-      : 'point__badge point__badge--source'
-
-  return (
-    <li>
-      <span className={badgeClass} title={badgeLabel}>
-        <span className="sr-only">{badgeLabel}</span>
-        {point.level === 'programme' ? (
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
-            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
-            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
-          </svg>
-        ) : (
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
-            <circle cx="11" cy="11" r="7" />
-            <path d="m20 20-3.5-3.5" />
-          </svg>
-        )}
-      </span>
-      <span className="point__body">
-        {renderInlineMarkdown(point.text)}
-        {srcLine ? <span className="point__src">{srcLine}</span> : null}
-      </span>
-    </li>
-  )
-}
-
-function SourcesBlock({ sources }: { sources: SourceRef[] }) {
-  if (!sources.length) return null
-  return (
-    <div className="sheet__sources-block">
-      <h4>Sources</h4>
-      <ul>
-        {sources.map((source) => (
-          <li key={source.id}>
-            <span className="sheet__sources-id">
-              {shortSourceLabel(source, source.id)}
-            </span>
-            {' — '}
-            {source.url ? (
-              <a href={source.url} target="_blank" rel="noreferrer">
-                {source.title}
-              </a>
-            ) : (
-              source.title
-            )}
-            {source.note ? (
-              <span className="sheet__sources-note"> ({source.note})</span>
-            ) : null}
-          </li>
-        ))}
-      </ul>
-    </div>
-  )
+  const rendered: ReactNode = empty || !value ? null : renderInlineMarkdown(value)
+  return <SourcedField label={label} value={rendered} />
 }
 
 function formatSourceIds(
