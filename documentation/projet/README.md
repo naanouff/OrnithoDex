@@ -37,6 +37,7 @@
 | [sprint-pedagokit-fondations.md](sprint-pedagokit-fondations.md) | **Sprint** — fondations PedagoKit (tokens + playground) |
 | [sprint-pedagokit-migration.md](sprint-pedagokit-migration.md) | **Sprint** — migration OrnithoDex → `@pedagokit/sdk` 0.1.1 |
 | [sprint-pedagokit-ui-shell.md](sprint-pedagokit-ui-shell.md) | **Sprint** — QuizView + ProgressPill |
+| [sprint-pedagokit-sheets-cards.md](sprint-pedagokit-sheets-cards.md) | **Sprint** — KnowledgeSheet + CollectionCard |
 | [plan-design.md](plan-design.md) | **Plan design** — charte + maquettes (direction artistique) |
 | [plan-prompts-visuels.md](plan-prompts-visuels.md) | **Plan prompts visuels** — illustration + 3D + carte hémisphère |
 | [sprint-prompts-visuels.md](sprint-prompts-visuels.md) | **Sprint** — prompts 85×2 + wildRange + UI carte |

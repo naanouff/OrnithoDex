@@ -419,18 +419,14 @@ html, body { height: 100%; margin: 0; }
 .grid[data-cols="3"] { grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .grid[data-cols="4"] { grid-template-columns: repeat(4, 1fr); gap: 6px; }
 
-.grid[data-cols="3"] .card__name { font-size: 0.78rem; }
-.grid[data-cols="3"] .card__caption { padding: 6px 6px 8px; }
-.grid[data-cols="4"] .card__name {
+.grid[data-cols="3"] .pk-card__title { font-size: 0.78rem; }
+.grid[data-cols="4"] .pk-card__title {
   font-size: 0.75rem;
   white-space: nowrap;
-  display: block;
-  -webkit-line-clamp: unset;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.grid[data-cols="4"] .card__order { display: none; }
-.grid[data-cols="4"] .card__caption { padding: 4px 4px 6px; gap: 0; }
+.grid[data-cols="4"] .pk-badge { display: none; }
 
 .card {
   display: flex;
@@ -548,6 +544,63 @@ html, body { height: 100%; margin: 0; }
 
 .pk-quiz__stimulus img {
   max-height: 320px;
+}
+
+.bird-card {
+  min-width: 0;
+}
+
+.bird-card .pk-card {
+  height: 100%;
+  border-color: var(--ordre, var(--pk-border));
+}
+
+.bird-card .pk-card__media {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+}
+
+.bird-card .pk-card__media--illustration img {
+  object-fit: contain;
+  object-position: center;
+}
+
+.bird-card .pk-card__media img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  object-fit: cover;
+  display: block;
+  opacity: 0;
+  z-index: 1;
+}
+
+.bird-card .pk-card__media img.is-decoded {
+  opacity: 1;
+}
+
+.pk-card__progress {
+  position: absolute;
+  top: 0.4rem;
+  right: 0.4rem;
+  z-index: 3;
+  font-size: 0.62rem;
+  min-height: 1.35rem;
+  padding: 0.1rem 0.45rem;
+  box-shadow: var(--pk-shadow-sm);
+}
+
+.sheet > .pk-sheet {
+  padding: 0;
+}
+
+.pk-sheet-fields {
+  display: grid;
+  gap: 0.75rem;
 }
 
 .card__name {

@@ -32,3 +32,23 @@ export function orderMediaStyle(order: string): string {
   const [a, b] = ORDER_GRADIENTS[order] ?? ['#7ed4f5', '#2eb7e6']
   return `linear-gradient(145deg, ${a}, ${b})`
 }
+
+/** Slot PedagoKit `--pk-cat-N` (1–5) pour les 5 ordres TCVA. */
+export function orderCategorySlot(
+  order: string,
+): 1 | 2 | 3 | 4 | 5 | undefined {
+  switch (order) {
+    case 'Galliformes':
+      return 1
+    case 'Ansériformes':
+      return 2
+    case 'Columbiformes':
+      return 3
+    case 'Psittaciformes':
+      return 4
+    case 'Passériformes':
+      return 5
+    default:
+      return undefined
+  }
+}
