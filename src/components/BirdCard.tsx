@@ -1,6 +1,8 @@
 import { Link } from 'react-router-dom'
+import { ProgressPill } from '@pedagokit/sdk/ui'
 import type { Bird } from '../types/bird'
 import { orderAccent, orderMediaStyle } from '../lib/orders'
+import { statusOf, type ProgressStatus } from '../lib/progress'
 import { BirdImage } from './BirdImage'
 import { resolveBirdImageUrl } from '../lib/media'
 
@@ -13,6 +15,8 @@ type Props = {
   onReady?: () => void
   /** Avant navigation : persister le contexte de parcours swipe. */
   onOpen?: () => void
+  /** Statut progression (évite N lectures storage si fourni par le parent). */
+  progress?: ProgressStatus
 }
 
 export function BirdCard({
@@ -22,9 +26,11 @@ export function BirdCard({
   loading = 'eager',
   onReady,
   onOpen,
+  progress,
 }: Props) {
   const illustrationUrl = resolveBirdImageUrl(bird.illustration)
   const hasIllustration = Boolean(illustrationUrl)
+  const status = progress ?? statusOf(bird.id)
 
   return (
     <Link
@@ -59,7 +65,10 @@ export function BirdCard({
           />
         </div>
         <div className="card__caption">
-          <span className="card__order">{bird.order}</span>
+          <div className="card__meta">
+            <span className="card__order">{bird.order}</span>
+            <ProgressPill status={status} className="card__progress" />
+          </div>
           <span className="card__name">{bird.commonName}</span>
         </div>
       </div>

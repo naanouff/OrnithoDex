@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
+import { useMemo, useState } from 'react'
 import { birdsForMode, loadQuizScore, resetQuizScore } from '../lib/quiz'
-import { useState } from 'react'
+import { clearProgress, countReviewBirds } from '../lib/progress'
 
 export function TrainingPage() {
   const photoCount = birdsForMode('photo').length
@@ -8,10 +9,18 @@ export function TrainingPage() {
   const photoOk = photoCount >= 4
   const chantOk = chantCount >= 4
   const [score, setScore] = useState(() => loadQuizScore())
+  const [tick, setTick] = useState(0)
+  const reviewCount = useMemo(() => countReviewBirds(), [tick])
 
   function onResetScore() {
     resetQuizScore()
     setScore({ correct: 0, answered: 0 })
+  }
+
+  function onResetProgress() {
+    if (!window.confirm('Effacer aussi les pastilles Acquis / À revoir\u00a0?')) return
+    clearProgress()
+    setTick((n) => n + 1)
   }
 
   return (
@@ -62,14 +71,28 @@ export function TrainingPage() {
           </div>
         )}
       </div>
-      {score.answered > 0 ? (
+      {score.answered > 0 || reviewCount > 0 ? (
         <div className="training-score">
-          <p>
-            Score cumulé : {score.correct} / {score.answered}
-          </p>
-          <button type="button" className="btn btn--ghost" onClick={onResetScore}>
-            Remettre le score à zéro
-          </button>
+          {score.answered > 0 ? (
+            <p>
+              Score cumulé : {score.correct} / {score.answered}
+            </p>
+          ) : null}
+          {reviewCount > 0 ? (
+            <p>
+              {reviewCount} espèce{reviewCount > 1 ? 's' : ''} à revoir (pastilles Collection)
+            </p>
+          ) : null}
+          {score.answered > 0 ? (
+            <button type="button" className="btn btn--ghost" onClick={onResetScore}>
+              Remettre le score à zéro
+            </button>
+          ) : null}
+          {reviewCount > 0 ? (
+            <button type="button" className="btn btn--ghost" onClick={onResetProgress}>
+              Réinitialiser la progression
+            </button>
+          ) : null}
         </div>
       ) : null}
     </section>
