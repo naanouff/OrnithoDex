@@ -21,5 +21,5 @@ Brancher OrnithoDex sur le Design System / SDK partagé sans inventer de contenu
 
 - [x] `QuizView` / `BilanSheet` + `ProgressPill` (voir [sprint-pedagokit-ui-shell.md](sprint-pedagokit-ui-shell.md))
 - [x] `KnowledgeSheet` / `CollectionCard` (voir [sprint-pedagokit-sheets-cards.md](sprint-pedagokit-sheets-cards.md))
-- [ ] Brancher `cli` sur `scripts/lib/fiche-parse.mjs`
+- [x] Brancher `cli` sur `scripts/lib/fiche-parse.mjs` (voir [sprint-pedagokit-cli-fiches.md](sprint-pedagokit-cli-fiches.md))
 - [x] Mettre à jour `design.md` + `.cursor/rules/agent-design.mdc`

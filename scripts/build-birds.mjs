@@ -5,10 +5,12 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { validateSourcedRecord } from '@pedagokit/sdk/core'
 import {
   cells,
   extractSection,
   extractWildRange,
+  parseCoursePoints,
   parseIdentity,
   parseSourcedSection,
   splitTableRows,
@@ -29,16 +31,6 @@ const SECTION_KEYS = [
   ['Comportement', 'comportement'],
   ['Chant et vocalisations', 'chant'],
 ]
-
-function parseCoursePoints(block) {
-  const points = []
-  for (const line of block.split('\n')) {
-    const m = line.match(/^- \*\*\[(programme|sourcé)\]\*\*\s+(.+)$/)
-    if (!m) continue
-    points.push({ level: m[1], text: m[2].trim() })
-  }
-  return points
-}
 
 function parseMedia(block) {
   let image
@@ -353,6 +345,13 @@ function parseFiche(filePath) {
   }
   if (!bird.coursePoints.length) {
     throw new Error(`Points de cours absents: ${bird.id}`)
+  }
+
+  try {
+    // Sections historiques sans sourceIds : audit via `npm run data:validate`.
+    validateSourcedRecord({ coursePoints: bird.coursePoints })
+  } catch (err) {
+    throw new Error(`${bird.id}: ${err.message}`)
   }
 
   return bird

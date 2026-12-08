@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       '@pedagokit/sdk':
-        specifier: https://github.com/naanouff/PedagoKit/releases/download/v0.1.1/pedagokit-sdk-0.1.1.tgz
-        version: https://github.com/naanouff/PedagoKit/releases/download/v0.1.1/pedagokit-sdk-0.1.1.tgz(react-dom@19.3.1(react@19.3.1))(react-router-dom@7.18.7(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
+        specifier: https://github.com/naanouff/PedagoKit/releases/download/v0.1.2/pedagokit-sdk-0.1.2.tgz
+        version: https://github.com/naanouff/PedagoKit/releases/download/v0.1.2/pedagokit-sdk-0.1.2.tgz(react-dom@19.3.1(react@19.3.1))(react-router-dom@7.18.7(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
       react:
         specifier: ^19.1.1
         version: 19.3.1
@@ -300,9 +300,9 @@ packages:
   '@jridgewell/trace-mapping@0.3.31':
     resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
 
-  '@pedagokit/sdk@https://github.com/naanouff/PedagoKit/releases/download/v0.1.1/pedagokit-sdk-0.1.1.tgz':
-    resolution: {integrity: sha512-YFrJtcLyOQz/6jjKS481KjHSSfUoh56TkCL7MfxqhHHgWizBiExVz7M/rfGTbccJ0zotXfMSfKpvYZqDbwkjjA==, tarball: https://github.com/naanouff/PedagoKit/releases/download/v0.1.1/pedagokit-sdk-0.1.1.tgz}
-    version: 0.1.1
+  '@pedagokit/sdk@https://github.com/naanouff/PedagoKit/releases/download/v0.1.2/pedagokit-sdk-0.1.2.tgz':
+    resolution: {integrity: sha512-1M3QwPgikHXW6WIVLUB50U/2mKx9dIRgzNVXEPjMvjsdCMhlrRc9uqZj1yGkJF7wx2EPRIyVtbUOe614tprWKQ==, tarball: https://github.com/naanouff/PedagoKit/releases/download/v0.1.2/pedagokit-sdk-0.1.2.tgz}
+    version: 0.1.2
     peerDependencies:
       react: ^19.0.0
       react-dom: ^19.0.0
@@ -1083,7 +1083,7 @@ snapshots:
       '@jridgewell/resolve-uri': 3.1.3
       '@jridgewell/sourcemap-codec': 1.6.0
 
-  '@pedagokit/sdk@https://github.com/naanouff/PedagoKit/releases/download/v0.1.1/pedagokit-sdk-0.1.1.tgz(react-dom@19.3.1(react@19.3.1))(react-router-dom@7.18.7(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)':
+  '@pedagokit/sdk@https://github.com/naanouff/PedagoKit/releases/download/v0.1.2/pedagokit-sdk-0.1.2.tgz(react-dom@19.3.1(react@19.3.1))(react-router-dom@7.18.7(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)':
     optionalDependencies:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
