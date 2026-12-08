@@ -18,5 +18,5 @@ Assembler fiche et collection sur les shells PedagoKit, sans inventer de contenu
 
 ## Suite
 
-- [ ] Brancher `cli` sur `scripts/lib/fiche-parse.mjs`
+- [x] Brancher `cli` sur `scripts/lib/fiche-parse.mjs` — voir [sprint-pedagokit-cli-fiches.md](sprint-pedagokit-cli-fiches.md)
 - [ ] Italiques / gras dans `CoursePointsList` côté PedagoKit

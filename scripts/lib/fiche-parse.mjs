@@ -1,4 +1,18 @@
-/** Parsing partagé fiches naturaliste → prompts / birds. */
+/**
+ * Parsing partagé fiches naturaliste → prompts / birds.
+ * Sections génériques + points de cours : `@pedagokit/sdk/cli`.
+ */
+import {
+  extractSection as extractSectionPk,
+  parseCoursePoints,
+} from '@pedagokit/sdk/cli'
+
+export { parseCoursePoints }
+
+/** Corps sous `## titre` ; chaîne vide si absent (compat scripts OrnithoDex). */
+export function extractSection(md, title) {
+  return extractSectionPk(md, title) ?? ''
+}
 
 export function splitTableRows(block) {
   return block
@@ -20,14 +34,6 @@ export function cells(line) {
     .replace(/\|$/, '')
     .split('|')
     .map((c) => c.trim())
-}
-
-export function extractSection(md, title) {
-  const re = new RegExp(
-    `## ${title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*\\n([\\s\\S]*?)(?=\\n## |$)`,
-  )
-  const m = md.match(re)
-  return m ? m[1].trim() : ''
 }
 
 export function parseIdentity(block) {
